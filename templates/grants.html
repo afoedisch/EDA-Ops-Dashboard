@@ -35,14 +35,30 @@
           <input type="file" name="csv_file" accept=".csv" required style="font-size:11px; padding:2px 4px; width:auto;">
           <button type="submit" class="btn btn-primary">Import CSV</button>
         </form>
-        <div class="filter-bar">
-        {% set statuses = ['All', 'Pending', 'Submitted', 'Awarded', 'Denied', 'Update?'] %}
-        {% for s in statuses %}
-          <a href="{{ url_for('grants_list', status=s if s != 'All' else None) }}"
-             class="{% if status_filter == s %}active{% endif %}">
-            {{ s }}
-          </a>
-        {% endfor %}
+        <div style="display:flex; gap:4px; align-items:center;">
+          <span style="font-size:11px; color:var(--text-muted);">Filter:</span>
+          <div class="filter-bar">
+            {% set statuses = ['All', 'Pending', 'Submitted', 'Awarded', 'Denied', 'Update?'] %}
+            {% for s in statuses %}
+              <a href="{{ url_for('grants_list', status=s if s != 'All' else None, sort=sort_by) }}"
+                 class="{% if status_filter == s %}active{% endif %}">
+                {{ s }}
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+        <div style="display:flex; gap:4px; align-items:center;">
+          <span style="font-size:11px; color:var(--text-muted);">Sort:</span>
+          <div class="filter-bar">
+            {% set sorts = [('status', 'Status'), ('due_date', 'Due Date'), ('amount', 'Amount'), ('grantor', 'Grantor')] %}
+            {% for sort_key, sort_label in sorts %}
+              <a href="{{ url_for('grants_list', status=status_filter if status_filter != 'All' else None, sort=sort_key) }}"
+                 class="{% if sort_by == sort_key %}active{% endif %}">
+                {{ sort_label }}
+              </a>
+            {% endfor %}
+          </div>
+        </div>
       </div>
     </div>
 

@@ -26,12 +26,23 @@
         <div class="table-title">Board roster</div>
         <div class="table-subtitle">Quickly scan and update term dates & roles.</div>
       </div>
-      <div style="display:flex; gap:8px; align-items:center;">
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <div style="display:flex; gap:4px; align-items:center;">
+          <span style="font-size:11px; color:var(--text-muted);">Sort by:</span>
+          <div class="filter-bar">
+            {% set sorts = [('name', 'Name'), ('role', 'Role'), ('committee', 'Committee'), ('expiration', 'Expiration')] %}
+            {% for sort_key, sort_label in sorts %}
+              <a href="{{ url_for('board_list', sort=sort_key) }}"
+                 class="{% if sort_by == sort_key %}active{% endif %}">
+                {{ sort_label }}
+              </a>
+            {% endfor %}
+          </div>
+        </div>
         <form method="post" action="{{ url_for('board_import') }}" enctype="multipart/form-data" style="display:inline-flex; gap:6px; align-items:center;">
           <input type="file" name="csv_file" accept=".csv" required style="font-size:11px; padding:2px 4px; width:auto;">
           <button type="submit" class="btn btn-primary">Import CSV</button>
         </form>
-        <div class="tag">Inline editing</div>
       </div>
     </div>
 

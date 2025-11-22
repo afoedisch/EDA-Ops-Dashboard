@@ -97,9 +97,21 @@ def dashboard():
 
 @app.route('/board')
 def board_list():
+    sort_by = request.args.get('sort', 'last_name')
+    
+    # Map sort options to database columns
+    sort_columns = {
+        'name': 'last_name',
+        'role': 'position',
+        'committee': 'committee',
+        'expiration': 'expiration_date'
+    }
+    
+    sort_column = sort_columns.get(sort_by, 'last_name')
+    
     with closing(get_db()) as db:
         members = db.execute(
-            'SELECT * FROM board_members ORDER BY last_name').fetchall()
+            f'SELECT * FROM board_members ORDER BY {sort_column}').fetchall()
         members_with_days = []
         for m in members:
             member_dict = dict(m)
@@ -107,7 +119,7 @@ def board_list():
                 m['expiration_date'])
             members_with_days.append(member_dict)
 
-    return render_template('board.html', members=members_with_days)
+    return render_template('board.html', members=members_with_days, sort_by=sort_by)
 
 
 @app.route('/board/update/<int:member_id>', methods=['POST'])
@@ -166,19 +178,32 @@ def board_import():
 @app.route('/grants')
 def grants_list():
     status_filter = request.args.get('status', 'All')
+    sort_by = request.args.get('sort', 'due_date')
+    
+    # Map sort options to database columns
+    sort_columns = {
+        'due_date': 'due_date',
+        'status': 'status',
+        'amount': 'amount DESC',
+        'grantor': 'grantor',
+        'grant_title': 'grant_title'
+    }
+    
+    sort_column = sort_columns.get(sort_by, 'due_date')
 
     with closing(get_db()) as db:
         if status_filter and status_filter != 'All':
             grants = db.execute(
-                'SELECT * FROM grants WHERE status = ? ORDER BY due_date',
+                f'SELECT * FROM grants WHERE status = ? ORDER BY {sort_column}',
                 (status_filter, )).fetchall()
         else:
             grants = db.execute(
-                'SELECT * FROM grants ORDER BY due_date').fetchall()
+                f'SELECT * FROM grants ORDER BY {sort_column}').fetchall()
 
     return render_template('grants.html',
                            grants=grants,
-                           status_filter=status_filter)
+                           status_filter=status_filter,
+                           sort_by=sort_by)
 
 
 @app.route('/grants/update/<int:grant_id>', methods=['POST'])
