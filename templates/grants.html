@@ -50,14 +50,12 @@
       <table>
         <thead>
           <tr>
-            <th>Grant</th>
-            <th>Grantor</th>
-            <th>Status</th>
-            <th>Due / Submitted</th>
-            <th>Amount</th>
-            <th>Purpose</th>
-            <th>Match</th>
-            <th>Notes / Edit</th>
+            <th style="width:22%;">Grant & Grantor</th>
+            <th style="width:10%;">Status</th>
+            <th style="width:12%;">Dates</th>
+            <th style="width:10%;">Amount</th>
+            <th style="width:18%;">Purpose & Match</th>
+            <th style="width:28%;">Notes / Edit</th>
           </tr>
         </thead>
         <tbody>
@@ -75,22 +73,24 @@
 
             <tr class="{{ row_class }}">
               <td>
-                <strong>{{ g.grant_title }}</strong>
-                <div style="font-size:11px; color:var(--text-muted);">
-                  {{ g.effort }}
+                <strong style="font-size:13px;">{{ g.grant_title }}</strong>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+                  {{ g.grantor }}
                 </div>
+                {% if g.effort %}
+                  <span class="tag" style="font-size:10px; margin-top:3px; display:inline-block;">{{ g.effort }}</span>
+                {% endif %}
                 {% if g.link %}
-                  <div style="font-size:11px; margin-top:2px;">
-                    <a href="{{ g.link }}" target="_blank" style="text-decoration:underline;">
-                      View link
+                  <div style="font-size:10px; margin-top:2px;">
+                    <a href="{{ g.link }}" target="_blank" style="text-decoration:underline; color:var(--accent-dark);">
+                      Link
                     </a>
                   </div>
                 {% endif %}
               </td>
-              <td>{{ g.grantor }}</td>
               <td>
                 <form method="post" action="{{ url_for('grants_update', grant_id=g.id) }}">
-                  <select name="status">
+                  <select name="status" style="width:100%; font-size:11px;">
                     {% set options = ['Pending', 'Submitted', 'Awarded', 'Denied', 'Update?'] %}
                     {% for opt in options %}
                       <option value="{{ opt }}"
@@ -100,34 +100,34 @@
                     {% endfor %}
                   </select>
               </td>
-              <td>
-                <div style="font-size:12px;">
-                  <strong>Due:</strong> {{ g.due_date or '—' }}
-                </div>
-                <div style="font-size:11px; color:var(--text-muted);">
-                  <strong>Submitted:</strong> {{ g.date_submitted or '—' }}
-                </div>
+              <td style="font-size:11px;">
+                <div><strong>Due:</strong> {{ g.due_date or '—' }}</div>
+                <div style="color:var(--text-muted); margin-top:2px;"><strong>Sub:</strong> {{ g.date_submitted or '—' }}</div>
               </td>
-              <td style="min-width:110px;">
-                  <input type="number" step="1" name="amount"
+              <td>
+                  <input type="number" step="1" name="amount" style="width:100%; font-size:11px;"
                          value="{{ g.amount or '' }}" placeholder="Amount" />
               </td>
-              <td style="min-width:160px;">
-                <div style="font-size:12px;">{{ g.purpose }}</div>
+              <td style="font-size:11px;">
+                <div style="margin-bottom:4px;">{{ g.purpose or '—' }}</div>
+                {% if g.match %}
+                  <div style="font-size:10px; color:var(--text-muted);">
+                    <strong>Match:</strong> {{ g.match }}
+                  </div>
+                {% endif %}
               </td>
-              <td>{{ g.match }}</td>
-              <td style="min-width:220px;">
-                  <textarea name="notes"
+              <td>
+                  <textarea name="notes" style="width:100%; font-size:11px; min-height:50px;"
                             placeholder="Notes, reason for deny, follow ups…">{{ g.notes or g.reason_for_deny }}</textarea>
-                  <div style="margin-top:4px; display:flex; justify-content:flex-end; gap:6px;">
-                    <button type="submit" class="btn btn-primary">Save</button>
+                  <div style="margin-top:4px; display:flex; justify-content:flex-end;">
+                    <button type="submit" class="btn btn-primary" style="font-size:10px;">Save</button>
                   </div>
                 </form>
               </td>
             </tr>
           {% else %}
             <tr>
-              <td colspan="8" style="text-align:center; font-size:13px; color:var(--text-muted);">
+              <td colspan="6" style="text-align:center; font-size:13px; color:var(--text-muted); padding:20px;">
                 No grants found for this filter. Try switching the status above.
               </td>
             </tr>
