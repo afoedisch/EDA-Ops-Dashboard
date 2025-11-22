@@ -1,6 +1,62 @@
-from flask import Flask, render_template, redirect, url_for
+from flask import Flask, render_template, redirect, url_for, request
+import sqlite3
+from datetime import datetime, timedelta
+from contextlib import closing
 
 app = Flask(__name__)
+
+def get_db():
+    conn = sqlite3.connect('eda_ops.db')
+    conn.row_factory = sqlite3.Row
+    return conn
+
+def init_db():
+    with closing(get_db()) as db:
+        db.execute('''
+            CREATE TABLE IF NOT EXISTS board_members (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                first_name TEXT,
+                last_name TEXT,
+                email TEXT,
+                position TEXT,
+                committee TEXT,
+                start_date TEXT,
+                expiration_date TEXT,
+                la_based TEXT,
+                notes TEXT
+            )
+        ''')
+        db.execute('''
+            CREATE TABLE IF NOT EXISTS grants (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                grant_title TEXT,
+                grantor TEXT,
+                status TEXT,
+                due_date TEXT,
+                date_submitted TEXT,
+                amount REAL,
+                purpose TEXT,
+                match TEXT,
+                effort TEXT,
+                link TEXT,
+                notes TEXT,
+                reason_for_deny TEXT
+            )
+        ''')
+        db.commit()
+
+init_db()
+
+def calculate_days_left(expiration_date_str):
+    if not expiration_date_str:
+        return None
+    try:
+        exp_date = datetime.strptime(expiration_date_str, '%m/%d/%Y')
+        today = datetime.now()
+        delta = exp_date - today
+        return delta.days
+    except:
+        return None
 
 @app.route('/')
 def home():
@@ -8,9 +64,21 @@ def home():
 
 @app.route('/dashboard')
 def dashboard():
-    active_board = 0
-    expiring_6m = 0
-    grant_stats = []
+    with closing(get_db()) as db:
+        members = db.execute('SELECT * FROM board_members').fetchall()
+        active_board = len(members)
+        
+        expiring_6m = 0
+        for member in members:
+            days_left = calculate_days_left(member['expiration_date'])
+            if days_left is not None and 0 <= days_left <= 180:
+                expiring_6m += 1
+        
+        grant_stats = db.execute('''
+            SELECT status, SUM(amount) as total
+            FROM grants
+            GROUP BY status
+        ''').fetchall()
     
     return render_template('dashboard.html',
                          active_board=active_board,
@@ -19,11 +87,58 @@ def dashboard():
 
 @app.route('/board')
 def board_list():
-    return render_template('board.html')
+    with closing(get_db()) as db:
+        members = db.execute('SELECT * FROM board_members ORDER BY last_name').fetchall()
+        members_with_days = []
+        for m in members:
+            member_dict = dict(m)
+            member_dict['days_left'] = calculate_days_left(m['expiration_date'])
+            members_with_days.append(member_dict)
+    
+    return render_template('board.html', members=members_with_days)
+
+@app.route('/board/update/<int:member_id>', methods=['POST'])
+def board_update(member_id):
+    with closing(get_db()) as db:
+        db.execute('''
+            UPDATE board_members
+            SET expiration_date = ?, position = ?, notes = ?
+            WHERE id = ?
+        ''', (request.form.get('expiration_date'),
+              request.form.get('position'),
+              request.form.get('notes'),
+              member_id))
+        db.commit()
+    return redirect(url_for('board_list'))
 
 @app.route('/grants')
 def grants_list():
-    return render_template('grants.html')
+    status_filter = request.args.get('status', 'All')
+    
+    with closing(get_db()) as db:
+        if status_filter and status_filter != 'All':
+            grants = db.execute('SELECT * FROM grants WHERE status = ? ORDER BY due_date', 
+                              (status_filter,)).fetchall()
+        else:
+            grants = db.execute('SELECT * FROM grants ORDER BY due_date').fetchall()
+    
+    return render_template('grants.html', 
+                         grants=grants, 
+                         status_filter=status_filter)
+
+@app.route('/grants/update/<int:grant_id>', methods=['POST'])
+def grants_update(grant_id):
+    with closing(get_db()) as db:
+        db.execute('''
+            UPDATE grants
+            SET status = ?, amount = ?, notes = ?
+            WHERE id = ?
+        ''', (request.form.get('status'),
+              request.form.get('amount'),
+              request.form.get('notes'),
+              grant_id))
+        db.commit()
+    return redirect(url_for('grants_list'))
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
