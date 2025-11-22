@@ -8,7 +8,14 @@ def home():
 
 @app.route('/dashboard')
 def dashboard():
-    return render_template('dashboard.html')
+    active_board = 0
+    expiring_6m = 0
+    grant_stats = []
+    
+    return render_template('dashboard.html',
+                         active_board=active_board,
+                         expiring_6m=expiring_6m,
+                         grant_stats=grant_stats)
 
 @app.route('/board')
 def board_list():

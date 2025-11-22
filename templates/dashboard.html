@@ -1,10 +1,56 @@
 {% extends "base.html" %}
 
-{% block title %}Dashboard - EDA Ops{% endblock %}
-
-{% block nav_dashboard %}class="active"{% endblock %}
+{% block title %}Dashboard · EDA Ops{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
 
 {% block content %}
-<h2>Welcome to EDA Ops Dashboard</h2>
-<p>Select a section from the navigation above to get started.</p>
+  <div class="card-row">
+    <div class="card">
+      <div class="card-label">Active board members</div>
+      <div class="card-value">{{ active_board or 0 }}</div>
+      <div class="card-subtext">People currently serving on the board.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Terms expiring (next 6 months)</div>
+      <div class="card-value">{{ expiring_6m or 0 }}</div>
+      <div class="card-subtext">Use this as your nudge for renewal conversations.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Grant summary</div>
+      <div class="card-subtext">
+        {% for row in grant_stats %}
+          {% set status = row['status'] or 'Unknown' %}
+          <span class="tag">
+            {{ status }}: {{ "{:,.0f}".format(row['total'] or 0) }}
+          </span>
+        {% else %}
+          <span class="card-subtext">No grants in database yet.</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header-row">
+      <div>
+        <div class="table-title">At a glance</div>
+        <div class="table-subtitle">
+          Use the tabs in the left sidebar to update board members and grants in real time.
+        </div>
+      </div>
+      <div>
+        <span class="tag">Board</span>
+        <span class="tag">Grants</span>
+        <span class="tag">Status</span>
+      </div>
+    </div>
+
+    <p style="font-size:13px; color:var(--text-muted); line-height:1.5;">
+      This dashboard is your lightweight replacement for digging through Google Drive.
+      Use <strong>Board Tracker</strong> to manage board terms, and <strong>Grant Pipeline</strong> to keep
+      grant statuses and amounts up to date. All data is saved directly in this app.
+    </p>
+  </div>
 {% endblock %}
