@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Board Tracker · EDA Ops{% endblock %}
+{% block page_title %}Board Tracker{% endblock %}
+
+{% block content %}
+  <div class="card-row">
+    <div class="card">
+      <div class="card-label">Board members</div>
+      <div class="card-value">{{ members|length }}</div>
+      <div class="card-subtext">Pulled from your Board Member sheet.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Term health</div>
+      <div class="card-subtext">
+        <span class="tag-danger">Red</span> expired ·
+        <span class="tag-warning">Yellow</span> expiring ≤ 6 months ·
+        <span class="tag">Neutral</span> all good
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header-row">
+      <div>
+        <div class="table-title">Board roster</div>
+        <div class="table-subtitle">Quickly scan and update term dates & roles.</div>
+      </div>
+      <div class="tag">Inline editing</div>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Role</th>
+            <th>Committee</th>
+            <th>Start</th>
+            <th>Expiration</th>
+            <th>Days left</th>
+            <th>LA-based</th>
+            <th>Notes / Edit</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in members %}
+            {% set days = m.days_left %}
+            {% if days is not none and days < 0 %}
+              {% set row_class = "row-danger" %}
+              {% set status_label = "Expired" %}
+            {% elif days is not none and days <= 180 %}
+              {% set row_class = "row-warning" %}
+              {% set status_label = "Expiring soon" %}
+            {% else %}
+              {% set row_class = "" %}
+              {% set status_label = "" %}
+            {% endif %}
+
+            <tr class="{{ row_class }}">
+              <td>
+                <strong>{{ m.first_name }} {{ m.last_name }}</strong>
+                {% if status_label %}
+                  <span class="pill-badge">{{ status_label }}</span>
+                {% endif %}
+                <div style="font-size:11px; color:var(--text-muted);">
+                  {{ m.email }}
+                </div>
+              </td>
+              <td>{{ m.position }}</td>
+              <td>{{ m.committee }}</td>
+              <td>{{ m.start_date }}</td>
+              <td>
+                <form method="post" action="{{ url_for('board_update', member_id=m.id) }}">
+                  <input type="text"
+                         name="expiration_date"
+                         value="{{ m.expiration_date }}"
+                         placeholder="MM/DD/YYYY" />
+              </td>
+              <td>
+                {% if days is not none %}
+                  {{ days }}
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+              <td>{{ m.la_based }}</td>
+              <td style="min-width:220px;">
+                  <input type="text"
+                         name="position"
+                         value="{{ m.position }}"
+                         placeholder="Role" style="margin-bottom:4px;" />
+                  <textarea name="notes"
+                            placeholder="Notes…">{{ m.notes }}</textarea>
+                  <div style="margin-top:4px; display:flex; justify-content:flex-end;">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                  </div>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="8" style="text-align:center; font-size:13px; color:var(--text-muted);">
+                No board members found. Check that your CSV imported correctly.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

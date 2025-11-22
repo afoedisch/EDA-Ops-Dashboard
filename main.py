@@ -11,11 +11,11 @@ def dashboard():
     return render_template('dashboard.html')
 
 @app.route('/board')
-def board():
+def board_list():
     return render_template('board.html')
 
 @app.route('/grants')
-def grants():
+def grants_list():
     return render_template('grants.html')
 
 if __name__ == '__main__':
