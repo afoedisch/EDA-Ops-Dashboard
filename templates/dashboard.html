@@ -19,12 +19,18 @@
 
     <div class="card">
       <div class="card-label">Grant summary</div>
-      <div class="card-subtext">
+      <div class="card-subtext" style="line-height:1.6;">
         {% for row in grant_stats %}
           {% set status = row['status'] or 'Unknown' %}
-          <span class="tag">
-            {{ status }}: {{ "{:,.0f}".format(row['total'] or 0) }}
-          </span>
+          {% if status == 'Pending' %}
+            <span class="tag-primary">{{ status }}: {{ row['count'] }}</span>
+          {% elif status == 'Submitted' %}
+            <span class="tag">{{ status }}: {{ row['count'] }}</span>
+          {% elif status == 'Update?' %}
+            <span class="tag-warning">{{ status }}: {{ row['count'] }}</span>
+          {% else %}
+            <span class="tag">{{ status }}: {{ row['count'] }}</span>
+          {% endif %}
         {% else %}
           <span class="card-subtext">No grants in database yet.</span>
         {% endfor %}

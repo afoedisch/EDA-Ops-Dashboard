@@ -84,7 +84,7 @@ def dashboard():
                 expiring_6m += 1
 
         grant_stats = db.execute('''
-            SELECT status, SUM(amount) as total
+            SELECT status, COUNT(*) as count
             FROM grants
             GROUP BY status
         ''').fetchall()
