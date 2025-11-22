@@ -26,7 +26,13 @@
         <div class="table-title">Board roster</div>
         <div class="table-subtitle">Quickly scan and update term dates & roles.</div>
       </div>
-      <div class="tag">Inline editing</div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <form method="post" action="{{ url_for('board_import') }}" enctype="multipart/form-data" style="display:inline-flex; gap:6px; align-items:center;">
+          <input type="file" name="csv_file" accept=".csv" required style="font-size:11px; padding:2px 4px; width:auto;">
+          <button type="submit" class="btn btn-primary">Import CSV</button>
+        </form>
+        <div class="tag">Inline editing</div>
+      </div>
     </div>
 
     <div style="overflow-x:auto;">

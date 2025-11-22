@@ -443,6 +443,15 @@
       </header>
 
       <section class="content">
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div style="background:#e5efff; border:1px solid #3b82f6; color:#1e40af; padding:10px 14px; border-radius:8px; font-size:13px; margin-bottom:12px;">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
         {% block content %}{% endblock %}
       </section>
     </main>

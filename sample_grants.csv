@@ -1,0 +1,8 @@
+grant_title,grantor,status,due_date,date_submitted,amount,purpose,match,effort,link,notes,reason_for_deny
+Youth Education Program,Smith Foundation,Awarded,03/15/2024,03/10/2024,50000,After-school programs for underserved youth,No,High,https://smithfoundation.org,Awarded for 2-year period,
+Community Health Initiative,LA County Grant,Pending,12/01/2024,,75000,Mobile health clinics in low-income areas,Yes - 25%,Medium,https://lacounty.gov/grants,Application in review,
+Arts & Culture Project,National Endowment for the Arts,Submitted,10/30/2024,10/28/2024,25000,Community arts workshops,No,Low,https://arts.gov,Waiting for decision,
+Food Security Program,City Community Fund,Denied,06/15/2024,06/10/2024,100000,Food pantry expansion,Yes - 50%,High,,Did not meet geographic requirements,Geographic mismatch
+Environmental Education,Green Future Foundation,Pending,01/15/2025,,40000,School environmental programs,No,Medium,https://greenfuture.org,Strong partnership potential,
+Technology Access,Tech4Good,Update?,02/28/2025,,60000,Computer lab for seniors,Yes - 30%,Medium,,Need to confirm budget details,
+Mental Health Services,State Health Dept,Awarded,08/01/2024,07/25/2024,85000,Youth mental health counseling,No,High,https://health.state.gov,3-year grant awarded,

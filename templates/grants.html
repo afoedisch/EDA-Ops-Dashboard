@@ -30,7 +30,12 @@
         <div class="table-title">Grants</div>
         <div class="table-subtitle">Update status, amount, and notes inline.</div>
       </div>
-      <div class="filter-bar">
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <form method="post" action="{{ url_for('grants_import') }}" enctype="multipart/form-data" style="display:inline-flex; gap:6px; align-items:center;">
+          <input type="file" name="csv_file" accept=".csv" required style="font-size:11px; padding:2px 4px; width:auto;">
+          <button type="submit" class="btn btn-primary">Import CSV</button>
+        </form>
+        <div class="filter-bar">
         {% set statuses = ['All', 'Pending', 'Submitted', 'Awarded', 'Denied', 'Update?'] %}
         {% for s in statuses %}
           <a href="{{ url_for('grants_list', status=s if s != 'All' else None) }}"

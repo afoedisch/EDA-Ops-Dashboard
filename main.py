@@ -1,9 +1,12 @@
-from flask import Flask, render_template, redirect, url_for, request
+from flask import Flask, render_template, redirect, url_for, request, flash
 import sqlite3
 from datetime import datetime, timedelta
 from contextlib import closing
+import csv
+import io
 
 app = Flask(__name__)
+app.secret_key = 'eda-ops-secret-key-change-in-production'
 
 def get_db():
     conn = sqlite3.connect('eda_ops.db')
@@ -111,6 +114,48 @@ def board_update(member_id):
         db.commit()
     return redirect(url_for('board_list'))
 
+@app.route('/board/import', methods=['POST'])
+def board_import():
+    if 'csv_file' not in request.files:
+        flash('No file uploaded')
+        return redirect(url_for('board_list'))
+    
+    file = request.files['csv_file']
+    if file.filename == '':
+        flash('No file selected')
+        return redirect(url_for('board_list'))
+    
+    if file and file.filename.endswith('.csv'):
+        stream = io.StringIO(file.stream.read().decode("UTF8"), newline=None)
+        csv_reader = csv.DictReader(stream)
+        
+        with closing(get_db()) as db:
+            count = 0
+            for row in csv_reader:
+                db.execute('''
+                    INSERT INTO board_members 
+                    (first_name, last_name, email, position, committee, start_date, expiration_date, la_based, notes)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ''', (
+                    row.get('first_name', ''),
+                    row.get('last_name', ''),
+                    row.get('email', ''),
+                    row.get('position', ''),
+                    row.get('committee', ''),
+                    row.get('start_date', ''),
+                    row.get('expiration_date', ''),
+                    row.get('la_based', ''),
+                    row.get('notes', '')
+                ))
+                count += 1
+            db.commit()
+        
+        flash(f'Successfully imported {count} board members')
+    else:
+        flash('Please upload a CSV file')
+    
+    return redirect(url_for('board_list'))
+
 @app.route('/grants')
 def grants_list():
     status_filter = request.args.get('status', 'All')
@@ -138,6 +183,51 @@ def grants_update(grant_id):
               request.form.get('notes'),
               grant_id))
         db.commit()
+    return redirect(url_for('grants_list'))
+
+@app.route('/grants/import', methods=['POST'])
+def grants_import():
+    if 'csv_file' not in request.files:
+        flash('No file uploaded')
+        return redirect(url_for('grants_list'))
+    
+    file = request.files['csv_file']
+    if file.filename == '':
+        flash('No file selected')
+        return redirect(url_for('grants_list'))
+    
+    if file and file.filename.endswith('.csv'):
+        stream = io.StringIO(file.stream.read().decode("UTF8"), newline=None)
+        csv_reader = csv.DictReader(stream)
+        
+        with closing(get_db()) as db:
+            count = 0
+            for row in csv_reader:
+                db.execute('''
+                    INSERT INTO grants 
+                    (grant_title, grantor, status, due_date, date_submitted, amount, purpose, match, effort, link, notes, reason_for_deny)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ''', (
+                    row.get('grant_title', ''),
+                    row.get('grantor', ''),
+                    row.get('status', ''),
+                    row.get('due_date', ''),
+                    row.get('date_submitted', ''),
+                    row.get('amount', 0) or 0,
+                    row.get('purpose', ''),
+                    row.get('match', ''),
+                    row.get('effort', ''),
+                    row.get('link', ''),
+                    row.get('notes', ''),
+                    row.get('reason_for_deny', '')
+                ))
+                count += 1
+            db.commit()
+        
+        flash(f'Successfully imported {count} grants')
+    else:
+        flash('Please upload a CSV file')
+    
     return redirect(url_for('grants_list'))
 
 if __name__ == '__main__':
