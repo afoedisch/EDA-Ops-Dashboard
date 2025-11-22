@@ -8,10 +8,12 @@ import io
 app = Flask(__name__)
 app.secret_key = 'eda-ops-secret-key-change-in-production'
 
+
 def get_db():
     conn = sqlite3.connect('eda_ops.db')
     conn.row_factory = sqlite3.Row
     return conn
+
 
 def init_db():
     with closing(get_db()) as db:
@@ -48,7 +50,9 @@ def init_db():
         ''')
         db.commit()
 
+
 init_db()
+
 
 def calculate_days_left(expiration_date_str):
     if not expiration_date_str:
@@ -61,174 +65,174 @@ def calculate_days_left(expiration_date_str):
     except:
         return None
 
+
 @app.route('/')
 def home():
     return redirect(url_for('dashboard'))
+
 
 @app.route('/dashboard')
 def dashboard():
     with closing(get_db()) as db:
         members = db.execute('SELECT * FROM board_members').fetchall()
         active_board = len(members)
-        
+
         expiring_6m = 0
         for member in members:
             days_left = calculate_days_left(member['expiration_date'])
             if days_left is not None and 0 <= days_left <= 180:
                 expiring_6m += 1
-        
+
         grant_stats = db.execute('''
             SELECT status, SUM(amount) as total
             FROM grants
             GROUP BY status
         ''').fetchall()
-    
+
     return render_template('dashboard.html',
-                         active_board=active_board,
-                         expiring_6m=expiring_6m,
-                         grant_stats=grant_stats)
+                           active_board=active_board,
+                           expiring_6m=expiring_6m,
+                           grant_stats=grant_stats)
+
 
 @app.route('/board')
 def board_list():
     with closing(get_db()) as db:
-        members = db.execute('SELECT * FROM board_members ORDER BY last_name').fetchall()
+        members = db.execute(
+            'SELECT * FROM board_members ORDER BY last_name').fetchall()
         members_with_days = []
         for m in members:
             member_dict = dict(m)
-            member_dict['days_left'] = calculate_days_left(m['expiration_date'])
+            member_dict['days_left'] = calculate_days_left(
+                m['expiration_date'])
             members_with_days.append(member_dict)
-    
+
     return render_template('board.html', members=members_with_days)
+
 
 @app.route('/board/update/<int:member_id>', methods=['POST'])
 def board_update(member_id):
     with closing(get_db()) as db:
-        db.execute('''
+        db.execute(
+            '''
             UPDATE board_members
             SET expiration_date = ?, position = ?, notes = ?
             WHERE id = ?
-        ''', (request.form.get('expiration_date'),
-              request.form.get('position'),
-              request.form.get('notes'),
-              member_id))
+        ''',
+            (request.form.get('expiration_date'), request.form.get('position'),
+             request.form.get('notes'), member_id))
         db.commit()
     return redirect(url_for('board_list'))
+
 
 @app.route('/board/import', methods=['POST'])
 def board_import():
     if 'csv_file' not in request.files:
         flash('No file uploaded')
         return redirect(url_for('board_list'))
-    
+
     file = request.files['csv_file']
     if file.filename == '':
         flash('No file selected')
         return redirect(url_for('board_list'))
-    
+
     if file and file.filename.endswith('.csv'):
         stream = io.StringIO(file.stream.read().decode("UTF8"), newline=None)
         csv_reader = csv.DictReader(stream)
-        
+
         with closing(get_db()) as db:
             count = 0
             for row in csv_reader:
-                db.execute('''
+                db.execute(
+                    '''
                     INSERT INTO board_members 
                     (first_name, last_name, email, position, committee, start_date, expiration_date, la_based, notes)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ''', (
-                    row.get('first_name', ''),
-                    row.get('last_name', ''),
-                    row.get('email', ''),
-                    row.get('position', ''),
-                    row.get('committee', ''),
-                    row.get('start_date', ''),
-                    row.get('expiration_date', ''),
-                    row.get('la_based', ''),
-                    row.get('notes', '')
-                ))
+                ''', (row.get('first_name', ''), row.get('last_name', ''),
+                      row.get('email', ''), row.get('position', ''),
+                      row.get('committee', ''), row.get('start_date', ''),
+                      row.get('expiration_date', ''), row.get(
+                          'la_based', ''), row.get('notes', '')))
                 count += 1
             db.commit()
-        
+
         flash(f'Successfully imported {count} board members')
     else:
         flash('Please upload a CSV file')
-    
+
     return redirect(url_for('board_list'))
+
 
 @app.route('/grants')
 def grants_list():
     status_filter = request.args.get('status', 'All')
-    
+
     with closing(get_db()) as db:
         if status_filter and status_filter != 'All':
-            grants = db.execute('SELECT * FROM grants WHERE status = ? ORDER BY due_date', 
-                              (status_filter,)).fetchall()
+            grants = db.execute(
+                'SELECT * FROM grants WHERE status = ? ORDER BY due_date',
+                (status_filter, )).fetchall()
         else:
-            grants = db.execute('SELECT * FROM grants ORDER BY due_date').fetchall()
-    
-    return render_template('grants.html', 
-                         grants=grants, 
-                         status_filter=status_filter)
+            grants = db.execute(
+                'SELECT * FROM grants ORDER BY due_date').fetchall()
+
+    return render_template('grants.html',
+                           grants=grants,
+                           status_filter=status_filter)
+
 
 @app.route('/grants/update/<int:grant_id>', methods=['POST'])
 def grants_update(grant_id):
     with closing(get_db()) as db:
-        db.execute('''
+        db.execute(
+            '''
             UPDATE grants
             SET status = ?, amount = ?, notes = ?
             WHERE id = ?
-        ''', (request.form.get('status'),
-              request.form.get('amount'),
-              request.form.get('notes'),
-              grant_id))
+        ''', (request.form.get('status'), request.form.get('amount'),
+              request.form.get('notes'), grant_id))
         db.commit()
     return redirect(url_for('grants_list'))
+
 
 @app.route('/grants/import', methods=['POST'])
 def grants_import():
     if 'csv_file' not in request.files:
         flash('No file uploaded')
         return redirect(url_for('grants_list'))
-    
+
     file = request.files['csv_file']
     if file.filename == '':
         flash('No file selected')
         return redirect(url_for('grants_list'))
-    
+
     if file and file.filename.endswith('.csv'):
         stream = io.StringIO(file.stream.read().decode("UTF8"), newline=None)
         csv_reader = csv.DictReader(stream)
-        
+
         with closing(get_db()) as db:
             count = 0
             for row in csv_reader:
-                db.execute('''
+                db.execute(
+                    '''
                     INSERT INTO grants 
                     (grant_title, grantor, status, due_date, date_submitted, amount, purpose, match, effort, link, notes, reason_for_deny)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ''', (
-                    row.get('grant_title', ''),
-                    row.get('grantor', ''),
-                    row.get('status', ''),
-                    row.get('due_date', ''),
-                    row.get('date_submitted', ''),
-                    row.get('amount', 0) or 0,
-                    row.get('purpose', ''),
-                    row.get('match', ''),
-                    row.get('effort', ''),
-                    row.get('link', ''),
-                    row.get('notes', ''),
-                    row.get('reason_for_deny', '')
-                ))
+                ''', (row.get('grant_title', ''), row.get('grantor', ''),
+                      row.get('status', ''), row.get('due_date', ''),
+                      row.get('date_submitted', ''), row.get('amount', 0)
+                      or 0, row.get('purpose', ''), row.get('match', ''),
+                      row.get('effort', ''), row.get('link', ''),
+                      row.get('notes', ''), row.get('reason_for_deny', '')))
                 count += 1
             db.commit()
-        
+
         flash(f'Successfully imported {count} grants')
     else:
         flash('Please upload a CSV file')
-    
+
     return redirect(url_for('grants_list'))
+
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)

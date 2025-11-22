@@ -4,22 +4,32 @@
   <meta charset="UTF-8" />
   <title>{% block title %}EDA Ops Dashboard{% endblock %}</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Optional: Google font similar to site headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
   <style>
     :root {
-      --bg: #f5f5f5;
+      /* You can tweak these 3 to match your exact brand colors */
+      --accent: #f97316;        /* EDA orange-ish */
+      --accent-dark: #c2410c;   /* darker orange */
+      --deep-green: #14532d;    /* rich green used for contrast */
+
+      --bg: #fefbf6;           /* warm off-white */
       --sidebar-bg: #ffffff;
       --card-bg: #ffffff;
-      --border: #e0e0e0;
-      --text-main: #1f2933;
+      --border: #e5e7eb;
+      --text-main: #111827;
       --text-muted: #6b7280;
-      --accent: #3b82f6;
-      --accent-soft: #e5efff;
-      --danger-soft: #fee2e2;
+
       --danger: #b91c1c;
-      --warning-soft: #fef9c3;
+      --danger-soft: #fee2e2;
       --warning: #92400e;
-      --success-soft: #dcfce7;
+      --warning-soft: #fef9c3;
       --success: #166534;
+      --success-soft: #dcfce7;
     }
 
     * {
@@ -29,8 +39,8 @@
     }
 
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--bg);
+      font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #fff7ed 0, #fefbf6 40%, #fefefe 100%);
       color: var(--text-main);
     }
 
@@ -41,87 +51,131 @@
 
     .layout {
       display: grid;
-      grid-template-columns: 240px minmax(0, 1fr);
+      grid-template-columns: 250px minmax(0, 1fr);
       min-height: 100vh;
     }
 
+    /* SIDEBAR --------------------------------------------------- */
+
     .sidebar {
       border-right: 1px solid var(--border);
-      background: var(--sidebar-bg);
-      padding: 20px 18px;
+      background: linear-gradient(to bottom, #ffffff 0, #fff7ed 55%, #fefbf6 100%);
+      padding: 24px 20px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 28px;
     }
 
     .sidebar-logo {
-      font-weight: 600;
-      font-size: 18px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .sidebar-logo-pill {
-      width: 20px;
-      height: 20px;
-      border-radius: 6px;
-      background: linear-gradient(135deg, #3b82f6, #a855f7);
+    .sidebar-logo-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 20% 20%, #fde68a, #f97316);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sidebar-logo-mark::after {
+      content: "";
+      position: absolute;
+      inset: 7px 5px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .sidebar-logo-text-main {
+      font-weight: 600;
+      font-size: 18px;
+      letter-spacing: 0.03em;
+    }
+
+    .sidebar-logo-text-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
     }
 
     .sidebar-section-title {
       font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.12em;
       color: var(--text-muted);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
     .nav-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
     }
 
     .nav-item a {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 10px;
-      border-radius: 6px;
+      gap: 9px;
+      padding: 7px 10px;
+      border-radius: 999px;
       font-size: 14px;
       color: var(--text-muted);
-    }
-
-    .nav-item a.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 500;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.08s ease;
     }
 
     .nav-item-dot {
-      width: 6px;
-      height: 6px;
+      width: 8px;
+      height: 8px;
       border-radius: 999px;
-      background: var(--border);
+      border: 2px solid #fbbf24;
+      background: #fef3c7;
+    }
+
+    .nav-item a.active {
+      background: rgba(249, 115, 22, 0.1);
+      color: var(--accent-dark);
+      font-weight: 500;
+      transform: translateX(1px);
     }
 
     .nav-item a.active .nav-item-dot {
+      border-color: var(--accent-dark);
       background: var(--accent);
+    }
+
+    .nav-item a:hover {
+      background: rgba(249, 115, 22, 0.07);
+      color: var(--accent-dark);
     }
 
     .sidebar-footer {
       margin-top: auto;
-      font-size: 12px;
+      font-size: 11px;
       color: var(--text-muted);
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
     }
 
+    .sidebar-footer-line {
+      margin-bottom: 4px;
+    }
+
+    .sidebar-footer-highlight {
+      font-weight: 500;
+      color: var(--deep-green);
+    }
+
+    /* MAIN AREA ------------------------------------------------- */
+
     .main {
-      padding: 22px 32px 32px;
+      padding: 24px 32px 28px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
     .topbar {
@@ -132,18 +186,33 @@
     }
 
     .page-title {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .page-title-main {
       font-size: 22px;
       font-weight: 600;
+      letter-spacing: 0.02em;
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
     .page-pill {
-      font-size: 11px;
+      font-size: 10px;
       border-radius: 999px;
       padding: 2px 8px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(20, 83, 45, 0.2);
+      color: var(--deep-green);
+      background: rgba(220, 252, 231, 0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .page-subline {
+      font-size: 12px;
       color: var(--text-muted);
     }
 
@@ -156,49 +225,60 @@
     }
 
     .avatar-circle {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 999px;
-      background: #ddd;
+      background: linear-gradient(135deg, #f97316, #facc15);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 600;
+      color: #111827;
+      box-shadow: 0 0 0 2px #fff7ed;
     }
 
     .content {
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
+
+    /* CARDS + TABLES -------------------------------------------- */
 
     .card-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px;
     }
 
     .card {
       background: var(--card-bg);
-      border-radius: 10px;
+      border-radius: 14px;
       border: 1px solid var(--border);
       padding: 14px 14px 12px;
       display: flex;
       flex-direction: column;
       gap: 6px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.03);
+    }
+
+    .card-accent {
+      border: 1px solid rgba(249, 115, 22, 0.3);
+      background: linear-gradient(to bottom right, #fff7ed, #ffffff);
     }
 
     .card-label {
       font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.15em;
       color: var(--text-muted);
     }
 
     .card-value {
       font-size: 22px;
       font-weight: 600;
+      color: var(--deep-green);
     }
 
     .card-subtext {
@@ -208,10 +288,11 @@
 
     .table-card {
       background: var(--card-bg);
-      border-radius: 10px;
+      border-radius: 14px;
       border: 1px solid var(--border);
       padding: 14px;
       overflow: auto;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.03);
     }
 
     .table-header-row {
@@ -243,8 +324,8 @@
 
     .tag-primary {
       border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
+      background: rgba(249, 115, 22, 0.12);
+      color: var(--accent-dark);
     }
 
     .tag-danger {
@@ -269,11 +350,11 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 13px;
-      min-width: 600px;
+      min-width: 650px;
     }
 
     thead {
-      background: #fafafa;
+      background: #fff7ed;
     }
 
     th, td {
@@ -305,6 +386,15 @@
       background: #f9fafb;
     }
 
+    .pill-badge {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: var(--warning);
+      margin-left: 4px;
+    }
+
     input[type="text"],
     input[type="number"],
     select,
@@ -312,9 +402,9 @@
       font-family: inherit;
       font-size: 12px;
       padding: 4px 6px;
-      border-radius: 6px;
+      border-radius: 7px;
       border: 1px solid var(--border);
-      background: #fafafa;
+      background: #fdfdfd;
       width: 100%;
     }
 
@@ -325,21 +415,26 @@
 
     .btn {
       font-size: 11px;
-      padding: 4px 10px;
+      padding: 4px 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: #ffffff;
       cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.06s ease;
     }
 
     .btn-primary {
-      border-color: var(--accent);
+      border-color: var(--accent-dark);
       background: var(--accent);
-      color: white;
+      color: #111827;
+      font-weight: 500;
     }
 
-    .btn-ghost {
-      background: transparent;
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+      color: #fef9c3;
+      transform: translateY(-0.5px);
     }
 
     .filter-bar {
@@ -354,47 +449,37 @@
       border-radius: 999px;
       border: 1px solid var(--border);
       color: var(--text-muted);
+      background: #ffffff;
     }
 
     .filter-bar a.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
+      border-color: var(--accent-dark);
+      background: rgba(249, 115, 22, 0.12);
+      color: var(--accent-dark);
       font-weight: 500;
     }
 
-    .pill-badge {
-      font-size: 11px;
-      padding: 2px 6px;
-      border-radius: 999px;
-      background: #f3f4f6;
-      color: var(--text-muted);
-      margin-left: 4px;
-    }
-
-    @media (max-width: 800px) {
+    @media (max-width: 900px) {
       .layout {
         grid-template-columns: 1fr;
       }
-
       .sidebar {
         display: none;
       }
-
       .main {
-        padding: 16px;
+        padding: 18px 14px 20px;
       }
     }
   </style>
 </head>
 <body>
   <div class="layout">
+    <!-- SIDEBAR -->
     <aside class="sidebar">
-      <div>
-        <div class="sidebar-logo">
-          <div class="sidebar-logo-pill"></div>
-          <span>EDA Ops</span>
-        </div>
+      <div style="display:flex; justify-content:center; margin-top:10px; margin-bottom:10px;">
+        <img src="{{ url_for('static', filename='logo.png') }}"
+             alt="Every Day Action Logo"
+             style="width:58px; height:58px; object-fit:contain; border-radius:50%;">
       </div>
 
       <div>
@@ -425,16 +510,26 @@
       </div>
 
       <div class="sidebar-footer">
-        <div>Nonprofit command center ✨</div>
-        <div style="margin-top:4px;">Every Day Action</div>
+        <div class="sidebar-footer-line">
+          “What can I do to help someone today?”
+        </div>
+        <div class="sidebar-footer-highlight">
+          This space keeps board & grant work calm, so the action can stay out in the world.
+        </div>
       </div>
     </aside>
 
+    <!-- MAIN -->
     <main class="main">
       <header class="topbar">
         <div class="page-title">
-          {% block page_title %}EDA Ops Dashboard{% endblock %}
-          <span class="page-pill">Internal</span>
+          <div class="page-title-main">
+            {% block page_title %}EDA Ops Dashboard{% endblock %}
+            <span class="page-pill">Internal Use</span>
+          </div>
+          <div class="page-subline">
+            A quiet backend for all the moving pieces that make the reallocations possible.
+          </div>
         </div>
         <div class="topbar-right">
           <span>{{ request.endpoint|replace('_', ' ')|title }}</span>
@@ -443,15 +538,6 @@
       </header>
 
       <section class="content">
-        {% with messages = get_flashed_messages() %}
-          {% if messages %}
-            {% for message in messages %}
-              <div style="background:#e5efff; border:1px solid #3b82f6; color:#1e40af; padding:10px 14px; border-radius:8px; font-size:13px; margin-bottom:12px;">
-                {{ message }}
-              </div>
-            {% endfor %}
-          {% endif %}
-        {% endwith %}
         {% block content %}{% endblock %}
       </section>
     </main>
